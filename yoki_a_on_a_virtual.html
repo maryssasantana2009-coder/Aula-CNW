@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoki - Sua Onça Virtual da Selva</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        selva: {
+                            50: '#f4fbf7',
+                            100: '#d9f3e5',
+                            200: '#b2e7ce',
+                            300: '#7cd4aa',
+                            400: '#42bc83',
+                            500: '#239e67',
+                            600: '#197f53',
+                            700: '#146543',
+                            800: '#115136',
+                            900: '#0e422d',
+                            dark: '#082519',
+                        },
+                        amberYoki: {
+                            light: '#ffe8a3',
+                            DEFAULT: '#f59e0b',
+                            dark: '#b45309'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #082519 0%, #115136 100%);
+            color: #f4fbf7;
+            min-height: 100vh;
+        }
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        @keyframes floatYoki {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatYoki 3s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(245, 158, 11, 0.6); }
+        }
+        .glow-card {
+            animation: pulseGlow 4s infinite ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #082519; }
+        ::-webkit-scrollbar-thumb { background: #197f53; border-radius: 3px; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen select-none">
+
+    <header class="w-full bg-selva-900/80 backdrop-blur-md border-b border-selva-700/50 px-4 py-3 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-amberYoki flex items-center justify-center text-selva-dark shadow-lg font-display font-bold text-xl">
+                    🐾
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg text-white tracking-wide">Yoki, a Oncinha</h1>
+                    <p class="text-xs text-selv-200 text-emerald-300">Seu pet virtual da floresta</p>
+                </div>
+            </div>
+
+            <!-- Currency & Status bar -->
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-1.5 bg-selva-950/60 px-3 py-1.5 rounded-full border border-selva-700">
+                    <i class="fa-solid fa-coins text-amber-400"></i>
+                    <span id="coin-display" class="font-display font-bold text-amber-300 text-sm">150</span>
+                </div>
+                <button onclick="openModal('shop-modal')" class="bg-amberYoki hover:bg-amber-400 text-selva-dark font-display font-bold px-3 py-1.5 rounded-xl text-xs shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Loja</span>
+                </button>
+                <button onclick="openModal('minigames-modal')" class="bg-selva-600 hover:bg-selva-500 text-white font-display font-bold px-3 py-1.5 rounded-xl text-xs shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>Minigames</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4 max-w-4xl mx-auto w-full">
+        <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            
+            <!-- Left Panel: Status Bars -->
+            <div class="bg-selva-800/80 backdrop-blur border border-selva-700/60 rounded-3xl p-5 shadow-xl space-y-4">
+                <h3 class="font-display font-bold text-emerald-300 text-sm uppercase tracking-wider mb-2 flex items-center">
+                    <i class="fa-solid fa-chart-pie mr-2"></i> Estado do Yoki
+                </h3>
+
+                <!-- Fome -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-medium">
+                        <span class="text-gray-300"><i class="fa-solid fa-drumstick-bite text-amber-400 mr-1"></i> Fome</span>
+                        <span id="hunger-val" class="font-bold text-amber-300">80%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-selva-950 rounded-full overflow-hidden border border-selva-700">
+                        <div id="hunger-bar" class="h-full bg-amber-500 transition-all duration-500" style="width: 80%"></div>
+                    </div>
+                </div>
+
+                <!-- Felicidade -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-medium">
+                        <span class="text-gray-300"><i class="fa-solid fa-face-smile text-emerald-400 mr-1"></i> Felicidade</span>
+                        <span id="happy-val" class="font-bold text-emerald-300">85%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-selva-950 rounded-full overflow-hidden border border-selva-700">
+                        <div id="happy-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <!-- Energia -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-medium">
+                        <span class="text-gray-300"><i class="fa-solid fa-bolt text-yellow-400 mr-1"></i> Energia</span>
+                        <span id="energy-val" class="font-bold text-yellow-300">90%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-selva-950 rounded-full overflow-hidden border border-selva-700">
+                        <div id="energy-bar" class="h-full bg-yellow-400 transition-all duration-500" style="width: 90%"></div>
+                    </div>
+                </div>
+
+                <!-- Higiene -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-medium">
+                        <span class="text-gray-300"><i class="fa-solid fa-droplet text-sky-400 mr-1"></i> Higiene</span>
+                        <span id="hygiene-val" class="font-bold text-sky-300">75%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-selva-950 rounded-full overflow-hidden border border-selva-700">
+                        <div id="hygiene-bar" class="h-full bg-sky-400 transition-all duration-500" style="width: 75%"></div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-selva-700/50">
+                    <p id="yoki-status-text" class="text-xs text-emerald-200 italic text-center">"Yoki está alegre e pronto para brincar na selva!"</p>
+                </div>
+            </div>
+
+            <!-- Center Panel: The Yoki Character Stage -->
+            <div class="flex flex-col items-center justify-center space-y-6">
+                <div id="habitat-card" class="relative w-64 h-72 sm:w-72 sm:h-80 bg-gradient-to-b from-selva-700 to-selva-900 border-2 border-selva-600 rounded-3xl shadow-2xl flex flex-col items-center justify-center overflow-hidden glow-card transition-colors duration-500">
+                    
+                    <!-- Background decor items -->
+                    <div class="absolute top-3 left-4 text-emerald-400/30 text-2xl"><i class="fa-solid fa-tree"></i></div>
+                    <div class="absolute top-6 right-5 text-emerald-400/20 text-3xl"><i class="fa-solid fa-leaf"></i></div>
+                    <div id="night-overlay" class="absolute inset-0 bg-indigo-950/70 transition-opacity duration-700 opacity-0 pointer-events-none z-10 flex items-center justify-center">
+                        <span class="text-indigo-200 font-display text-lg animate-pulse"><i class="fa-solid fa-moon mr-2"></i> Yoki está dormindo... Zzz</span>
+                    </div>
+
+                    <!-- Equipped Hat/Accessory Display -->
+                    <div id="accessory-layer" class="absolute top-12 z-20 text-3xl transition-all duration-300"></div>
+
+                    <!-- Yoki Avatar (SVG/Emoji representation with cute animations) -->
+                    <div id="yoki-avatar" onclick="petYoki()" class="relative z-0 text-7xl sm:text-8xl animate-float cursor-pointer filter drop-shadow-lg transition transform active:scale-95">
+                        🐆
+                    </div>
+
+                    <!-- Mood Speech Bubble -->
+                    <div id="speech-bubble" class="absolute bottom-4 bg-selva-950/90 border border-selva-600 px-3 py-1 rounded-2xl text-xs font-medium text-amber-200 shadow z-20 transition-all">
+                        Roar! Olá, humano! 👋
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="grid grid-cols-4 gap-2.5 w-full max-w-xs">
+                    <button onclick="feedYoki()" class="flex flex-col items-center justify-center p-2.5 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl shadow transition text-amber-300 group">
+                        <i class="fa-solid fa-fish text-lg group-hover:scale-110 transition"><span>🍖</span></i>
+                        <span class="text-[10px] mt-1 font-medium">Alimentar</span>
+                    </button>
+                    <button onclick="playYoki()" class="flex flex-col items-center justify-center p-2.5 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl shadow transition text-emerald-300 group">
+                        <i class="fa-solid fa-baseball text-lg group-hover:scale-110 transition"></i>
+                        <span class="text-[10px] mt-1 font-medium">Brincar</span>
+                    </button>
+                    <button onclick="sleepYoki()" class="flex flex-col items-center justify-center p-2.5 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl shadow transition text-yellow-300 group">
+                        <i id="sleep-icon" class="fa-solid fa-moon text-lg group-hover:scale-110 transition"></i>
+                        <span id="sleep-text" class="text-[10px] mt-1 font-medium">Dormir</span>
+                    </button>
+                    <button onclick="bathYoki()" class="flex flex-col items-center justify-center p-2.5 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl shadow transition text-sky-300 group">
+                        <i class="fa-solid fa-shower text-lg group-hover:scale-110 transition"></i>
+                        <span class="text-[10px] mt-1 font-medium">Banho</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel: Quick Menu / Tips -->
+            <div class="bg-selva-800/80 backdrop-blur border border-selva-700/60 rounded-3xl p-5 shadow-xl space-y-4">
+                <h3 class="font-display font-bold text-emerald-300 text-sm uppercase tracking-wider mb-2 flex items-center">
+                    <i class="fa-solid fa-circle-info mr-2"></i> Dicas da Selva
+                </h3>
+                <ul class="space-y-3 text-xs text-gray-300 leading-relaxed">
+                    <li class="flex items-start space-x-2">
+                        <span class="text-amber-400 font-bold">•</span>
+                        <span>Cuide bem da fome e da energia do Yoki para mantê-lo sempre com bom humor.</span>
+                    </li>
+                    <li class="flex items-start space-x-2">
+                        <span class="text-amber-400 font-bold">•</span>
+                        <span>Jogue os <strong>Minigames</strong> para ganhar moedas de ouro e comprar chapéus incríveis!</span>
+                    </li>
+                    <li class="flex items-start space-x-2">
+                        <span class="text-amber-400 font-bold">•</span>
+                        <span>Clique diretamente no Yoki para fazê-lo ronronar e interagir com você.</span>
+                    </li>
+                </ul>
+                <div class="pt-3 border-t border-selva-700/50">
+                    <button onclick="openModal('minigames-modal')" class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-selva-500 hover:brightness-110 text-white font-display font-bold rounded-xl shadow text-xs transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span>Jogar Minigames Agora</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MINIGAMES MODAL -->
+    <div id="minigames-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-selva-900 border border-selva-700 rounded-3xl shadow-2xl overflow-hidden animate-fade">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-selva-700 bg-selva-950/60">
+                <h3 class="font-display font-bold text-white text-base flex items-center">
+                    <i class="fa-solid fa-gamepad text-emerald-400 mr-2"></i> Centro de Minigames
+                </h3>
+                <button onclick="closeModal('minigames-modal')" class="text-gray-400 hover:text-white p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-gray-300">Escolha um minigame para se divertir com o Yoki e ganhar moedas de ouro!</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="startButterflyGame()" class="p-4 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl text-left transition space-y-2 group">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                            🦋
+                        </div>
+                        <h4 class="font-display font-bold text-white text-sm">Caça às Borboletas</h4>
+                        <p class="text-[11px] text-gray-400">Pegue borboletas antes que o tempo acabe.</p>
+                    </button>
+
+                    <button onclick="startHideAndSeekGame()" class="p-4 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl text-left transition space-y-2 group">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+                            🌳
+                        </div>
+                        <h4 class="font-display font-bold text-white text-sm">Esconde-Esconde</h4>
+                        <p class="text-[11px] text-gray-400">Adivinhe atrás de qual árvore Yoki está.</p>
+                    </button>
+
+                    <button onclick="startMemoryGame()" class="p-4 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl text-left transition space-y-2 group">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg">
+                            🧠
+                        </div>
+                        <h4 class="font-display font-bold text-white text-sm">Memória da Selva</h4>
+                        <p class="text-[11px] text-gray-400">Encontre os pares de animais e plantas.</p>
+                    </button>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-selva-700 bg-selva-950/60 flex justify-end">
+                <button onclick="closeModal('minigames-modal')" class="px-4 py-2 bg-selva-800 hover:bg-selva-700 text-white font-display font-bold text-xs rounded-xl transition">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BUTTERFLY GAME MODAL -->
+    <div id="butterfly-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-selva-900 border border-selva-700 rounded-3xl shadow-2xl overflow-hidden p-6 relative flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-4">
+                <h3 class="font-display font-bold text-emerald-300 text-base"><i class="fa-solid fa-feather mr-2"></i> Caça às Borboletas</h3>
+                <div class="flex space-x-4 text-xs font-bold text-amber-300">
+                    <span>Tempo: <span id="bf-timer">15</span>s</span>
+                    <span>Placar: <span id="bf-score">0</span></span>
+                </div>
+            </div>
+            <!-- Play Area -->
+            <div id="bf-arena" class="relative w-full h-72 bg-selva-950/80 border border-selva-700 rounded-2xl overflow-hidden cursor-crosshair">
+                <div id="bf-target" onclick="catchButterfly()" class="absolute text-3xl transition-all duration-300 cursor-pointer animate-bounce hidden">🦋</div>
+            </div>
+            <div class="mt-4 flex justify-between w-full">
+                <button onclick="closeModal('butterfly-modal')" class="px-4 py-2 bg-selva-800 hover:bg-selva-700 text-white text-xs font-bold rounded-xl">Sair</button>
+                <button id="bf-start-btn" onclick="runButterflyRound()" class="px-5 py-2 bg-amberYoki text-selva-dark font-display font-bold text-xs rounded-xl shadow">Iniciar Jogo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIDE AND SEEK MODAL -->
+    <div id="hide-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-selva-900 border border-selva-700 rounded-3xl shadow-2xl overflow-hidden p-6 text-center space-y-4">
+            <h3 class="font-display font-bold text-emerald-300 text-base"><i class="fa-solid fa-tree mr-2"></i> Esconde-Esconde na Mata</h3>
+            <p class="text-xs text-gray-300">Yoki se escondeu atrás de uma das árvores! Adivinhe qual:</p>
+            <div id="hide-trees" class="grid grid-cols-3 gap-4 py-4">
+                <!-- Populated by JS -->
+            </div>
+            <p id="hide-msg" class="text-xs font-medium text-amber-300 h-6"></p>
+            <button onclick="closeModal('hide-modal')" class="px-4 py-2 bg-selva-800 hover:bg-selva-700 text-white text-xs font-bold rounded-xl">Fechar</button>
+        </div>
+    </div>
+
+    <!-- MEMORY GAME MODAL -->
+    <div id="memory-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-selva-900 border border-selva-700 rounded-3xl shadow-2xl overflow-hidden p-6 text-center space-y-4">
+            <h3 class="font-display font-bold text-emerald-300 text-base"><i class="fa-solid fa-brain mr-2"></i> Memória da Selva</h3>
+            <div class="flex justify-between text-xs text-amber-300 font-bold">
+                <span>Pares: <span id="memory-pairs">0</span> / 4</span>
+                <span>Tentativas: <span id="memory-tries">0</span></span>
+            </div>
+            <div id="memory-grid" class="grid grid-cols-4 gap-3 py-2">
+                <!-- Populated by JS -->
+            </div>
+            <button onclick="closeModal('memory-modal')" class="px-4 py-2 bg-selva-800 hover:bg-selva-700 text-white text-xs font-bold rounded-xl">Fechar</button>
+        </div>
+    </div>
+
+    <!-- SHOP MODAL -->
+    <div id="shop-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-selva-900 border border-selva-700 rounded-3xl shadow-2xl overflow-hidden animate-fade">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-selva-700 bg-selva-950/60">
+                <h3 class="font-display font-bold text-white text-base flex items-center">
+                    <i class="fa-solid fa-store text-amber-400 mr-2"></i> Loja de Acessórios do Yoki
+                </h3>
+                <button onclick="closeModal('shop-modal')" class="text-gray-400 hover:text-white p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
+                <p class="text-xs text-gray-300">Compre chapéus e acessórios estilosos para o Yoki usando suas moedas!</p>
+                <div id="shop-items-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-selva-700 bg-selva-950/60 flex justify-end">
+                <button onclick="closeModal('shop-modal')" class="px-4 py-2 bg-selva-800 hover:bg-selva-700 text-white font-display font-bold text-xs rounded-xl transition">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-selva-900 border border-amber-400 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-amber-400/20 text-amber-400 flex items-center justify-center font-bold">
+            <i id="toast-icon" class="fa-solid fa-bell"></i>
+        </div>
+        <div>
+            <h5 id="toast-title" class="text-xs font-bold text-amber-300">Aviso</h5>
+            <p id="toast-desc" class="text-xs text-gray-300">Mensagem</p>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let yoki = {
+            hunger: 80,
+            happy: 85,
+            energy: 90,
+            hygiene: 75,
+            coins: 150,
+            isSleeping: false,
+            equipped: null // hat id
+        };
+
+        // Shop items database
+        const shopItems = [
+            { id: 'none', name: 'Nenhum', icon: '', price: 0, desc: 'Visual natural do Yoki' },
+            { id: 'hat_party', name: 'Chapéu de Festa', icon: '🥳', price: 50, desc: 'Para comemorar na floresta' },
+            { id: 'glasses_sun', name: 'Óculos Escuros', icon: '🕶️', price: 80, desc: 'Estilo onça descolada' },
+            { id: 'crown', name: 'Coroa da Selva', icon: '👑', price: 200, desc: 'Para o verdadeiro rei da selva' },
+            { id: 'flower', name: 'Flor Tropical', icon: '🌺', price: 40, desc: 'Cheiro bom de mato' }
+        ];
+
+        // Purchased items inventory
+        let inventory = ['none'];
+
+        // DOM Elements
+        function updateUI() {
+            document.getElementById('hunger-val').innerText = `${yoki.hunger}%`;
+            document.getElementById('hunger-bar').style.width = `${yoki.hunger}%`;
+            
+            document.getElementById('happy-val').innerText = `${yoki.happy}%`;
+            document.getElementById('happy-bar').style.width = `${yoki.happy}%`;
+
+            document.getElementById('energy-val').innerText = `${yoki.energy}%`;
+            document.getElementById('energy-bar').style.width = `${yoki.energy}%`;
+
+            document.getElementById('hygiene-val').innerText = `${yoki.hygiene}%`;
+            document.getElementById('hygiene-bar').style.width = `${yoki.hygiene}%`;
+
+            document.getElementById('coin-display').innerText = yoki.coins;
+
+            // Accessory layer
+            const accLayer = document.getElementById('accessory-layer');
+            const item = shopItems.find(i => i.id === yoki.equipped);
+            accLayer.innerText = (item && item.id !== 'none') ? item.icon : '';
+            
+            // Night overlay & sleep button
+            const nightOverlay = document.getElementById('night-overlay');
+            const sleepText = document.getElementById('sleep-text');
+            const sleepIcon = document.getElementById('sleep-icon');
+            
+            if (yoki.isSleeping) {
+                nightOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                sleepText.innerText = 'Acordar';
+                sleepIcon.className = 'fa-solid fa-sun text-lg group-hover:scale-110 transition';
+            } else {
+                nightOverlay.classList.add('opacity-0', 'pointer-events-none');
+                sleepText.innerText = 'Dormir';
+                sleepIcon.className = 'fa-solid fa-moon text-lg group-hover:scale-110 transition';
+            }
+        }
+
+        // Actions
+        function feedYoki() {
+            if (yoki.isSleeping) { showToast('Yoki está dormindo!', 'Acorde o Yoki antes de alimentar.'); return; }
+            if (yoki.hunger >= 100) { showToast('Yoki já está cheio!', 'Ele não quer comer mais agora.'); return; }
+            yoki.hunger = Math.min(100, yoki.hunger + 25);
+            yoki.happy = Math.min(100, yoki.happy + 5);
+            setSpeech('Nham nham! Deliciosa carne fresca! 🥩');
+            updateUI();
+            showToast('Alimentado!', '+25 Fome recuperada.');
+        }
+
+        function playYoki() {
+            if (yoki.isSleeping) { showToast('Yoki está dormindo!', 'Não o acorde para brincar.'); return; }
+            if (yoki.energy < 15) { showToast('Yoki está cansado!', 'Coloque-o para dormir para recuperar energia.'); return; }
+            yoki.happy = Math.min(100, yoki.happy + 20);
+            yoki.energy = Math.max(0, yoki.energy - 15);
+            yoki.coins += 15;
+            setSpeech('Uhuul! Brincar na mata é muito legal! 🎾');
+            updateUI();
+            showToast('Brincadeira!', '+20 Felicidade e +15 Moedas!');
+        }
+
+        function sleepYoki() {
+            yoki.isSleeping = !yoki.isSleeping;
+            if (yoki.isSleeping) {
+                setSpeech('Zzz... Zzz...');
+                showToast('Boa Noite', 'Yoki foi tirar um cochilo.');
+            } else {
+                yoki.energy = Math.min(100, yoki.energy + 40);
+                setSpeech('Bom dia! Descansado e pronto para a ação! ☀️');
+                showToast('Acordado!', '+40 Energia recuperada.');
+            }
+            updateUI();
+        }
+
+        function bathYoki() {
+            if (yoki.isSleeping) { showToast('Yoki está dormindo!', 'Espere ele acordar.'); return; }
+            yoki.hygiene = Math.min(100, yoki.hygiene + 35);
+            yoki.happy = Math.min(100, yoki.happy + 10);
+            setSpeech('Que banho refrescante de cachoeira! 💦');
+            updateUI();
+            showToast('Banho tomado!', '+35 Higiene recuperada.');
+        }
+
+        function petYoki() {
+            if (yoki.isSleeping) return;
+            yoki.happy = Math.min(100, yoki.happy + 5);
+            setSpeech('Purrr... Adinho carinho! 🐆❤️');
+            updateUI();
+        }
+
+        function setSpeech(text) {
+            const bubble = document.getElementById('speech-bubble');
+            bubble.innerText = text;
+        }
+
+        // Periodic Status Decay
+        setInterval(() => {
+            if (!yoki.isSleeping) {
+                yoki.hunger = Math.max(0, yoki.hunger - 3);
+                yoki.happy = Math.max(0, yoki.happy - 2);
+                yoki.energy = Math.max(0, yoki.energy - 2);
+                yoki.hygiene = Math.max(0, yoki.hygiene - 2);
+                updateUI();
+            } else {
+                // Recover energy slowly while sleeping
+                yoki.energy = Math.min(100, yoki.energy + 5);
+                updateUI();
+            }
+        }, 10000);
+
+        // Modal Management
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'shop-modal') renderShop();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            if (id === 'butterfly-modal') stopButterflyGame();
+        }
+
+        function showToast(title, desc) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-desc').innerText = desc;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Shop Rendering
+        function renderShop() {
+            const list = document.getElementById('shop-items-list');
+            list.innerHTML = '';
+            shopItems.forEach(item => {
+                const owned = inventory.includes(item.id);
+                const equipped = yoki.equipped === item.id;
+                
+                const div = document.createElement('div');
+                div.className = 'p-3 bg-selva-950/60 border border-selva-700 rounded-2xl flex items-center justify-between';
+                div.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="text-2xl">${item.icon || '🐾'}</div>
+                        <div>
+                            <h5 class="font-display font-bold text-white text-xs">${item.name}</h5>
+                            <p class="text-[10px] text-gray-400">${item.desc}</p>
+                            <span class="text-[10px] text-amber-300 font-bold"><i class="fa-solid fa-coins mr-1"></i>${item.price}</span>
+                        </div>
+                    </div>
+                    <div>
+                        ${equipped ? '<span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded-lg font-bold">Uso</span>' : 
+                          owned ? `<button onclick="equipItem('${item.id}')" class="px-3 py-1 bg-selva-800 hover:bg-selva-700 text-white text-[10px] font-bold rounded-lg">Usar</button>` :
+                          `<button onclick="buyItem('${item.id}')" class="px-3 py-1 bg-amberYoki text-selva-dark text-[10px] font-display font-bold rounded-lg shadow">Comprar</button>`}
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function buyItem(id) {
+            const item = shopItems.find(i => i.id === id);
+            if (yoki.coins < item.price) {
+                showToast('Moedas insuficientes!', 'Jogue minigames para ganhar mais moedas.');
+                return;
+            }
+            yoki.coins -= item.price;
+            inventory.push(id);
+            yoki.equipped = id;
+            updateUI();
+            renderShop();
+            showToast('Compra realizada!', `Você adquiriu ${item.name}!`);
+        }
+
+        function equipItem(id) {
+            yoki.equipped = id;
+            updateUI();
+            renderShop();
+            showToast('Equipado!', 'Yoki está com novo visual.');
+        }
+
+        // --- MINIGAME 1: Butterfly Catch ---
+        let bfTimerInterval = null;
+        let bfSpawnTimeout = null;
+        let bfScore = 0;
+        let bfTimeLeft = 15;
+
+        function startButterflyGame() {
+            openModal('butterfly-modal');
+            bfScore = 0;
+            bfTimeLeft = 15;
+            document.getElementById('bf-score').innerText = bfScore;
+            document.getElementById('bf-timer').innerText = bfTimeLeft;
+            document.getElementById('bf-start-btn').classList.remove('hidden');
+            document.getElementById('bf-target').classList.add('hidden');
+        }
+
+        function runButterflyRound() {
+            document.getElementById('bf-start-btn').classList.add('hidden');
+            spawnButterfly();
+            
+            bfTimerInterval = setInterval(() => {
+                bfTimeLeft--;
+                document.getElementById('bf-timer').innerText = bfTimeLeft;
+                if (bfTimeLeft <= 0) {
+                    clearInterval(bfTimerInterval);
+                    clearTimeout(bfSpawnTimeout);
+                    document.getElementById('bf-target').classList.add('hidden');
+                    yoki.coins += bfScore * 5;
+                    yoki.happy = Math.min(100, yoki.happy + 15);
+                    updateUI();
+                    showToast('Fim de Jogo!', `Você ganhou ${bfScore * 5} moedas!`);
+                    document.getElementById('bf-start-btn').classList.remove('hidden');
+                    document.getElementById('bf-start-btn').innerText = 'Jogar Novamente';
+                }
+            }, 1000);
+        }
+
+        function spawnButterfly() {
+            if (bfTimeLeft <= 0) return;
+            const arena = document.getElementById('bf-arena');
+            const target = document.getElementById('bf-target');
+            
+            const maxX = arena.clientWidth - 50;
+            const maxY = arena.clientHeight - 50;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            target.style.left = `${randomX}px`;
+            target.style.top = `${randomY}px`;
+            target.classList.remove('hidden');
+
+            bfSpawnTimeout = setTimeout(() => {
+                spawnButterfly();
+            }, 1200);
+        }
+
+        function catchButterfly() {
+            bfScore++;
+            document.getElementById('bf-score').innerText = bfScore;
+            document.getElementById('bf-target').classList.add('hidden');
+            clearTimeout(bfSpawnTimeout);
+            spawnButterfly();
+        }
+
+        function stopButterflyGame() {
+            clearInterval(bfTimerInterval);
+            clearTimeout(bfSpawnTimeout);
+        }
+
+        // --- MINIGAME 2: Hide and Seek ---
+        function startHideAndSeekGame() {
+            openModal('hide-modal');
+            setupHideRound();
+        }
+
+        let correctTree = 0;
+        function setupHideRound() {
+            const container = document.getElementById('hide-trees');
+            container.innerHTML = '';
+            document.getElementById('hide-msg').innerText = '';
+            correctTree = Math.floor(Math.random() * 3);
+
+            for (let i = 0; i < 3; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'p-4 bg-selva-800 hover:bg-selva-700 border border-selva-600 rounded-2xl text-3xl transition transform active:scale-95';
+                btn.innerHTML = '🌳';
+                btn.onclick = () => guessTree(i, btn);
+                container.appendChild(btn);
+            }
+        }
+
+        function guessTree(index, btn) {
+            const msg = document.getElementById('hide-msg');
+            if (index === correctTree) {
+                btn.innerHTML = '🐆';
+                msg.innerText = 'Parabéns! Você achou o Yoki! (+20 moedas)';
+                yoki.coins += 20;
+                yoki.happy = Math.min(100, yoki.happy + 10);
+                updateUI();
+                setTimeout(setupHideRound, 2000);
+            } else {
+                btn.innerHTML = '🍂';
+                msg.innerText = 'Ops! Aqui só tem folhas. Tente outra árvore.';
+            }
+        }
+
+        // --- MINIGAME 3: Memory Game ---
+        let memoryItems = ['🌿', '🥥', '🦜', '🍌'];
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryTries = 0;
+
+        function startMemoryGame() {
+            openModal('memory-modal');
+            setupMemory();
+        }
+
+        function setupMemory() {
+            matchedPairs = 0;
+            memoryTries = 0;
+            flippedCards = [];
+            document.getElementById('memory-pairs').innerText = matchedPairs;
+            document.getElementById('memory-tries').innerText = memoryTries;
+
+            memoryCards = [...memoryItems, ...memoryItems]
+                .sort(() => Math.random() - 0.5)
+                .map((icon, index) => ({ id: index, icon, flipped: false, matched: false }));
+
+            renderMemoryGrid();
+        }
+
+        function renderMemoryGrid() {
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            memoryCards.forEach((card, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `h-14 bg-selva-800 border border-selva-600 rounded-xl text-xl flex items-center justify-center transition font-bold ${card.flipped || card.matched ? 'bg-selva-700' : 'hover:bg-selva-700'}`;
+                btn.innerHTML = (card.flipped || card.matched) ? card.icon : '❓';
+                btn.onclick = () => flipMemoryCard(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function flipMemoryCard(idx) {
+            if (memoryCards[idx].flipped || memoryCards[idx].matched || flippedCards.length >= 2) return;
+            
+            memoryCards[idx].flipped = true;
+            flippedCards.push(idx);
+            renderMemoryGrid();
+
+            if (flippedCards.length === 2) {
+                memoryTries++;
+                document.getElementById('memory-tries').innerText = memoryTries;
+                const [first, second] = flippedCards;
+
+                if (memoryCards[first].icon === memoryCards[second].icon) {
+                    memoryCards[first].matched = true;
+                    memoryCards[second].matched = true;
+                    matchedPairs++;
+                    document.getElementById('memory-pairs').innerText = matchedPairs;
+                    flippedCards = [];
+
+                    if (matchedPairs === 4) {
+                        yoki.coins += 30;
+                        yoki.happy = Math.min(100, yoki.happy + 15);
+                        updateUI();
+                        showToast('Vitória na Memória!', 'Você ganhou 30 moedas de ouro!');
+                        setTimeout(setupMemory, 2500);
+                    }
+                } else {
+                    setTimeout(() => {
+                        memoryCards[first].flipped = false;
+                        memoryCards[second].flipped = false;
+                        flippedCards = [];
+                        renderMemoryGrid();
+                    }, 800);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
